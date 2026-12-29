@@ -53,3 +53,6 @@ node_modules/
 /BRIEF.md
 /RESEARCH.md
 /src/seed/private.json
+
+# Local tool settings
+/.claude
