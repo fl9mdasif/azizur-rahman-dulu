@@ -110,6 +110,15 @@ export default async function ProfilePage({ params }: Props) {
             <ul className="mt-6 grid gap-x-12 md:grid-cols-2">
               {team.map((member) => (
                 <li key={member.id} className="border-t border-rule py-5">
+                  {member.photo && typeof member.photo === 'object' && member.photo.url && (
+                    <Image
+                      src={member.photo.sizes?.thumb?.url || member.photo.url}
+                      alt={member.photo.alt}
+                      width={160}
+                      height={200}
+                      className="mb-4 aspect-[4/5] w-32 object-cover"
+                    />
+                  )}
                   <p className="font-display text-xl">{member.name}</p>
                   {member.designation && <p>{member.designation}</p>}
                   {member.bio && <p className="mt-2">{member.bio}</p>}
