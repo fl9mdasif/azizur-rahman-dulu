@@ -22,7 +22,7 @@ import {
 } from './collections/content'
 import { Media } from './collections/Media'
 import { Users } from './collections/Users'
-import { HomePage, Profile, SiteSettings } from './globals'
+import { HomePage, LegalPages, Profile, SiteSettings } from './globals'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const env = process.env
@@ -48,7 +48,7 @@ export default buildConfig({
     Media,
     Users,
   ],
-  globals: [HomePage, Profile, SiteSettings],
+  globals: [HomePage, Profile, LegalPages, SiteSettings],
   localization: {
     locales: [
       { code: 'bn', label: 'বাংলা' },

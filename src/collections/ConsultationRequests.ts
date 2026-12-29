@@ -63,6 +63,14 @@ export const ConsultationRequests: CollectionConfig = {
       ],
       admin: { position: 'sidebar' },
     },
+    {
+      // A keyed hash of the sender's address, used only to limit repeated requests.
+      name: 'senderHash',
+      type: 'text',
+      index: true,
+      access: { read: () => false, update: () => false },
+      admin: { hidden: true },
+    },
     { name: 'staffNotes', type: 'textarea', label: 'Staff notes' },
   ],
 }

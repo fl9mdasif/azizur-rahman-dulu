@@ -96,8 +96,32 @@ export const Profile: GlobalConfig = {
         { name: 'period', type: 'text', localized: true, admin: { description: 'নিশ্চিত না হলে খালি রাখুন।' } },
       ],
     },
+    {
+      name: 'milestones',
+      type: 'array',
+      label: 'Milestones',
+      labels: { singular: 'Milestone', plural: 'Milestones' },
+      admin: { description: 'সাল ধরে সাজানো ঘটনা। শুধু যাচাই করা তথ্য দিন।' },
+      fields: [
+        { name: 'period', type: 'text', label: 'Year', required: true, localized: true },
+        { name: 'event', type: 'text', required: true, localized: true },
+      ],
+    },
     { name: 'teaching', type: 'textarea', localized: true },
     { name: 'cv', type: 'upload', relationTo: 'media', label: 'CV (PDF)', filterOptions: { mimeType: { equals: 'application/pdf' } } },
+  ],
+}
+
+export const LegalPages: GlobalConfig = {
+  slug: 'legal-pages',
+  label: 'Privacy and disclaimer',
+  admin: { group: 'Pages' },
+  access: { read: anyone, readVersions: staff, update: staff },
+  versions: { max: 25 },
+  hooks,
+  fields: [
+    { name: 'privacy', type: 'richText', label: 'Privacy policy', localized: true },
+    { name: 'disclaimer', type: 'richText', localized: true },
   ],
 }
 

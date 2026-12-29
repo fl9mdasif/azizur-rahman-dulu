@@ -17,11 +17,36 @@ const securityHeaders = [
   },
 ]
 
+/** Addresses of the previous website, so old links and search results keep working. */
+const oldPaths: Record<string, string> = {
+  '/about': '/profile',
+  '/team': '/profile',
+  '/team/details/:id': '/profile',
+  '/services': '/practice',
+  '/service/details/:id': '/practice',
+  '/reported-case': '/cases',
+  '/project': '/cases',
+  '/project/details/:id': '/cases',
+  '/blogs': '/journal',
+  '/gallery': '/media',
+  '/faq': '/faq',
+  '/contact': '/contact',
+}
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   headers: async () => [{ source: '/:path*', headers: securityHeaders }],
-  // Bangla is the default language. Temporary, so the choice can change later.
-  redirects: async () => [{ source: '/', destination: '/bn', permanent: false }],
+  // The badge would cover the first tab of the phone menu. Errors are still shown.
+  devIndicators: false,
+  redirects: async () => [
+    // Bangla is the default language. Temporary, so the choice can change later.
+    { source: '/', destination: '/bn', permanent: false },
+    ...Object.entries(oldPaths).map(([source, target]) => ({
+      source,
+      destination: `/bn${target}`,
+      permanent: true,
+    })),
+  ],
   images: {
     localPatterns: [
       {

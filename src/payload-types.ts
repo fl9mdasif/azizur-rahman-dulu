@@ -112,11 +112,13 @@ export interface Config {
   globals: {
     'home-page': HomePage;
     profile: Profile;
+    'legal-pages': LegalPage;
     'site-settings': SiteSetting;
   };
   globalsSelect: {
     'home-page': HomePageSelect<false> | HomePageSelect<true>;
     profile: ProfileSelect<false> | ProfileSelect<true>;
+    'legal-pages': LegalPagesSelect<false> | LegalPagesSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
   locale: 'bn' | 'en';
@@ -166,6 +168,7 @@ export interface ConsultationRequest {
   message?: string | null;
   consent: boolean;
   locale?: ('bn' | 'en') | null;
+  senderHash?: string | null;
   staffNotes?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -208,6 +211,20 @@ export interface Case {
    * যেমন: 34 BLT (HCD) 102
    */
   citation?: string | null;
+  /**
+   * শুধু প্রকাশিত তথ্য, নিরপেক্ষ ভাষায়। কারও নাম লিখবেন না।
+   */
+  timeline?:
+    | {
+        date: string;
+        event: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * এই মামলা কোন কোন কাজের ক্ষেত্রের পাতায় দেখাবে।
+   */
+  practiceAreas?: (string | PracticeArea)[] | null;
   sourceName?: string | null;
   /**
    * PDF-এ কারও নাম প্রকাশ হচ্ছে কি না আগে দেখে নিন।
@@ -215,6 +232,52 @@ export interface Case {
   judgment?: (string | null) | Media;
   internalSourceUrl?: string | null;
   internalNotes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * কোন ধরনের মামলায় কাজ করেন।
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "practice-areas".
+ */
+export interface PracticeArea {
+  id: string;
+  title: string;
+  /**
+   * Page-এর link-এর শেষ অংশ। ছোট হাতের English অক্ষর, সংখ্যা ও hyphen দিন। Publish করার পরে বদলাবেন না।
+   */
+  slug: string;
+  /**
+   * ছোট সংখ্যা আগে দেখাবে।
+   */
+  order?: number | null;
+  /**
+   * এক বা দুই বাক্যে। কোনো ফলাফলের নিশ্চয়তা দেবেন না।
+   */
+  summary: string;
+  scope?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -272,46 +335,6 @@ export interface Media {
       filename?: string | null;
     };
   };
-}
-/**
- * কোন ধরনের মামলায় কাজ করেন।
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "practice-areas".
- */
-export interface PracticeArea {
-  id: string;
-  title: string;
-  /**
-   * Page-এর link-এর শেষ অংশ। ছোট হাতের English অক্ষর, সংখ্যা ও hyphen দিন। Publish করার পরে বদলাবেন না।
-   */
-  slug: string;
-  /**
-   * ছোট সংখ্যা আগে দেখাবে।
-   */
-  order?: number | null;
-  /**
-   * এক বা দুই বাক্যে। কোনো ফলাফলের নিশ্চয়তা দেবেন না।
-   */
-  summary: string;
-  body?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
 }
 /**
  * Link বা শিরোনামে ভুক্তভোগী শিশুর নাম থাকলে সেই খবর যোগ করবেন না।
@@ -637,6 +660,7 @@ export interface ConsultationRequestsSelect<T extends boolean = true> {
   message?: T;
   consent?: T;
   locale?: T;
+  senderHash?: T;
   staffNotes?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -658,6 +682,14 @@ export interface CasesSelect<T extends boolean = true> {
   stage?: T;
   date?: T;
   citation?: T;
+  timeline?:
+    | T
+    | {
+        date?: T;
+        event?: T;
+        id?: T;
+      };
+  practiceAreas?: T;
   sourceName?: T;
   judgment?: T;
   internalSourceUrl?: T;
@@ -675,6 +707,12 @@ export interface PracticeAreasSelect<T extends boolean = true> {
   slug?: T;
   order?: T;
   summary?: T;
+  scope?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
   body?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -974,9 +1012,58 @@ export interface Profile {
         id?: string | null;
       }[]
     | null;
+  /**
+   * সাল ধরে সাজানো ঘটনা। শুধু যাচাই করা তথ্য দিন।
+   */
+  milestones?:
+    | {
+        period: string;
+        event: string;
+        id?: string | null;
+      }[]
+    | null;
   teaching?: string | null;
   cv?: (string | null) | Media;
   _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legal-pages".
+ */
+export interface LegalPage {
+  id: string;
+  privacy?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  disclaimer?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1069,9 +1156,27 @@ export interface ProfileSelect<T extends boolean = true> {
         period?: T;
         id?: T;
       };
+  milestones?:
+    | T
+    | {
+        period?: T;
+        event?: T;
+        id?: T;
+      };
   teaching?: T;
   cv?: T;
   _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legal-pages_select".
+ */
+export interface LegalPagesSelect<T extends boolean = true> {
+  privacy?: T;
+  disclaimer?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

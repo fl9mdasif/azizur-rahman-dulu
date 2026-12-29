@@ -57,6 +57,13 @@ export const PracticeAreas: CollectionConfig = {
       maxLength: 300,
       admin: { description: 'এক বা দুই বাক্যে। কোনো ফলাফলের নিশ্চয়তা দেবেন না।' },
     },
+    {
+      name: 'scope',
+      type: 'array',
+      label: 'What this work involves',
+      labels: { singular: 'Point', plural: 'Points' },
+      fields: [{ name: 'text', type: 'text', required: true, localized: true }],
+    },
     { name: 'body', type: 'richText', label: 'Full text', localized: true },
   ],
 }
@@ -134,6 +141,25 @@ export const Cases: CollectionConfig = {
         },
         { name: 'citation', type: 'text', admin: { description: 'যেমন: 34 BLT (HCD) 102' } },
       ],
+    },
+    {
+      name: 'timeline',
+      type: 'array',
+      label: 'Dates in this case',
+      labels: { singular: 'Date', plural: 'Dates' },
+      admin: { description: 'শুধু প্রকাশিত তথ্য, নিরপেক্ষ ভাষায়। কারও নাম লিখবেন না।' },
+      fields: [
+        { name: 'date', type: 'date', required: true, admin: { date: { pickerAppearance: 'dayOnly' } } },
+        { name: 'event', type: 'text', required: true, localized: true },
+      ],
+    },
+    {
+      name: 'practiceAreas',
+      type: 'relationship',
+      relationTo: 'practice-areas',
+      hasMany: true,
+      label: 'Practice areas',
+      admin: { description: 'এই মামলা কোন কোন কাজের ক্ষেত্রের পাতায় দেখাবে।' },
     },
     { name: 'sourceName', type: 'text', label: 'Source name (shown to the public)' },
     {
