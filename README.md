@@ -1,67 +1,102 @@
-# Payload Blank Template
+# Azizur Rahman Dulu website
 
-This template comes configured with the bare minimum to get started on anything you need.
+Bilingual website (Bangla by default, English) and admin panel for Advocate Azizur Rahman Dulu.
+Next.js App Router, TypeScript, Payload 3, MongoDB and Tailwind CSS in one app.
 
-## Quick start
+| Address | What it is |
+| --- | --- |
+| `/bn`, `/en` | Public website |
+| `/admin` | Admin panel |
+| `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest` | Search engines and phone home screen |
 
-This template can be deployed directly from our Cloud hosting and it will setup MongoDB and cloud S3 object storage for media.
+## Run it on your computer
 
-## Quick Start - local setup
+You need Node.js 24.22.3 or newer (or a supported version listed under `engines` in `package.json`) and a MongoDB database.
 
-To spin up this template locally, follow these steps:
+1. Use the right Node version. With nvm for Windows: `nvm use 24.24.0`
+2. Install the packages: `npm install`
+3. Copy `.env.example` to `.env` and fill in `DATABASE_URL`, `PAYLOAD_SECRET` and `SITE_URL`.
+4. Add the starting content: `npm run seed`
+5. Start: `npm run dev`, then open <http://localhost:3000>
+6. Open <http://localhost:3000/admin> and create the first user. That user is an admin. There is no default password.
 
-### Clone
+The seed is safe to repeat. It adds what is missing and fills empty fields. It never replaces text that somebody has edited.
 
-After you click the `Deploy` button above, you'll want to have standalone copy of this repo on your machine. If you've already cloned this repo, skip to [Development](#development).
+`src/seed/private.json` is optional and not in Git. It holds unconfirmed facts, which the seed only adds as drafts.
 
-### Development
+### If the database does not connect
 
-1. First [clone the repo](#clone) if you have not done so already
-2. `cd my-project && cp .env.example .env` to copy the example environment variables. You'll need to add the `MONGODB_URL` from your Cloud project to your `.env` if you want to use S3 storage and the MongoDB database that was created for you.
+Some networks in Bangladesh block the DNS lookup behind `mongodb+srv://` addresses. In that case use the long
+address with the three server names (`mongodb://host1:27017,host2:27017,host3:27017/dulu?ssl=true&replicaSet=...&authSource=admin`).
+Also check that your IP address is allowed under Network Access in Atlas.
 
-3. `pnpm install && pnpm dev` to install dependencies and start the dev server
-4. open `http://localhost:3000` to open the app in your browser
+## Commands
 
-That's it! Changes made in `./src` will be reflected in your app. Follow the on-screen instructions to login and create your first admin user. Then check out [Production](#production) once you're ready to build and serve your app, and [Deployment](#deployment) when you're ready to go live.
+| Command | Use |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` then `npm start` | Production build and server |
+| `npm run typecheck`, `npm run lint`, `npm test` | Checks |
+| `npm run generate:types` | Run after changing a collection or global |
+| `npm run seed` | Add missing starting content |
+| `node scripts/brand-images.mjs` | Redraw the icons and sharing images |
 
-#### Docker (Optional)
+## Settings (`.env`)
 
-If you prefer to use Docker for local development instead of a local MongoDB instance, the provided docker-compose.yml file can be used.
+| Name | Needed | Meaning |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | MongoDB address, with a database name |
+| `PAYLOAD_SECRET` | Yes | Long random value. Changing it signs everybody out |
+| `SITE_URL` | Yes | Public address without a slash at the end. Used for links, sitemap and login protection |
+| `SMTP_*` | No | Email notice for new consultation requests. Requests are saved without it |
+| `S3_*` | On some hosts | File storage. Without it, uploads go to the local `media` folder |
 
-To do so, follow these steps:
+Never commit `.env`.
 
-- Modify the `MONGODB_URL` in your `.env` file to `mongodb://127.0.0.1/<dbname>`
-- Modify the `docker-compose.yml` file's `MONGODB_URL` to match the above `<dbname>`
-- Run `docker-compose up` to start the database, optionally pass `-d` to run in the background.
+## Put it online
 
-## How it works
+Works on any host that runs Node.js, for example a VPS, or a serverless host such as Vercel.
 
-The Payload config is tailored specifically to the needs of most websites. It is pre-configured in the following ways:
+1. Set the variables above on the host, with the real domain in `SITE_URL` and a new `PAYLOAD_SECRET`.
+2. If the host has no permanent disk (all serverless hosts), create an S3-compatible bucket and fill in `S3_*`.
+   Otherwise uploaded photos and PDFs disappear at the next deployment.
+3. Allow the server's IP address in MongoDB Atlas. Use a database user that can only reach this database.
+4. Run `npm ci`, `npm run build` and `npm start`. The build reads the database, so it needs `DATABASE_URL`.
+5. Behind Nginx or another proxy, pass on the visitor's address with
+   `proxy_set_header X-Forwarded-For $remote_addr;`. The booking form uses it to limit repeated requests.
+6. Create the first admin user at `/admin` right after the first start. Until then, whoever opens that page first can create it.
+7. Send a test request through the contact page, check it in the admin panel, then delete it.
+8. When the content is approved, tick **Allow Google and other search engines** in Site settings. Until then every page is `noindex`.
 
-### Collections
+Links from the previous website (`/about`, `/services`, `/reported-case` and others) are redirected in `next.config.ts`.
 
-See the [Collections](https://payloadcms.com/docs/configuration/collections) docs for details on how to extend this functionality.
+## Backup
 
-- #### Users (Authentication)
+Back up two things, and keep a copy somewhere other than the server.
 
-  Users are auth-enabled collections that have access to the admin panel.
+- **Database:** turn on Atlas backups, or run this on a schedule:
+  `mongodump --uri "<DATABASE_URL>" --gzip --archive=dulu.gz`.
+  Restore with `mongorestore --uri "<DATABASE_URL>" --gzip --archive=dulu.gz`.
+- **Files:** copy the `media` folder, or turn on versioning in the bucket.
 
-  For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/3.x/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
+Backups contain clients' names and phone numbers. Store them encrypted, and delete old ones.
 
-- #### Media
+## Privacy rules built into the code
 
-  This is the uploads enabled collection. It features pre-configured sizes, focal point and manual resizing to help you manage your pictures.
+- Drafts are readable only by signed-in staff, on the pages and in the REST and GraphQL APIs.
+- Consultation requests are created only by the form and read only by staff. Visitors' addresses are stored as a one-way code.
+- The source link of a case is visible to admins only. **Such links can contain names that must not be published. Never make that field public.**
+- A file marked "Staff only" is not served to visitors.
 
-### Docker
+## Where things are
 
-Alternatively, you can use [Docker](https://www.docker.com) to spin up this template locally. To do so, follow these steps:
+| Folder | Contents |
+| --- | --- |
+| `src/app/(frontend)/[locale]` | Public pages |
+| `src/components` | Parts of the pages |
+| `src/lib` | Database reads, interface text (`i18n.ts`), form rules, SEO helpers |
+| `src/collections`, `src/globals`, `src/access` | Admin panel structure and permissions |
+| `src/seed` | Starting content |
 
-1. Follow [steps 1 and 2 from above](#development), the docker-compose file will automatically use the `.env` file in your project root
-1. Next run `docker-compose up`
-1. Follow [steps 4 and 5 from above](#development) to login and create your first admin user
-
-That's it! The Docker instance will help you get up and running quickly while also standardizing the development environment across your teams.
-
-## Questions
-
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+The guide for office staff is in `ADMIN-GUIDE.md`. What is still needed from the client is in
+`CLIENT-CHECKLIST.md`, which stays on the project computer because this repository is public.

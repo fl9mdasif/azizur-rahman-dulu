@@ -56,3 +56,6 @@ node_modules/
 
 # Local tool settings
 /.claude
+
+# Names unconfirmed matters, so it stays out of the public repository
+/CLIENT-CHECKLIST.md
