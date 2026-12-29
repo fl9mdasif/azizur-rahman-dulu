@@ -48,3 +48,8 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Client brief: holds notes and a link that must not be shared
+/BRIEF.md
+/RESEARCH.md
+/src/seed/private.json
