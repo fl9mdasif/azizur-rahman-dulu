@@ -9,6 +9,7 @@
   --color-ink: #17201c;
   --color-rule: #c3cdc5;
   --color-file: #b3261e;
+  --color-field: #fff;
   --font-display: 'Tiro Bangla', 'Noto Serif Bengali', Georgia, serif;
   --font-body: 'Anek Bangla Variable', 'Noto Sans Bengali', system-ui, sans-serif;
 }
@@ -23,6 +24,16 @@
     scroll-padding: 5rem 0 7rem;
     line-height: 1.65;
     -webkit-text-size-adjust: 100%;
+    accent-color: var(--color-green);
+    caret-color: var(--color-file);
+    scrollbar-color: var(--color-green) var(--color-paper);
+  }
+  /* The page behind the open menu stays still, as it does in an app. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  body {
+    overflow-wrap: break-word;
   }
   h1,
   h2,
@@ -45,6 +56,10 @@
   ::selection {
     background: var(--color-green);
     color: var(--color-paper);
+  }
+  .on-green ::selection {
+    background: var(--color-paper);
+    color: var(--color-green);
   }
 }
 
@@ -76,6 +91,17 @@
     padding: 0.5rem 1.4rem;
     border: 1.5px solid var(--color-green);
     font-weight: 600;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+  }
+  .button:active {
+    translate: 0 1px;
+  }
+  .button[aria-disabled='true'] {
+    cursor: progress;
+    opacity: 0.7;
   }
   .button-solid {
     background: var(--color-green);
@@ -221,7 +247,7 @@
     color: var(--color-ink);
   }
   .sheet::backdrop {
-    background: rgb(15 59 48 / 0.55);
+    background: color-mix(in srgb, var(--color-green) 55%, transparent);
   }
   .sheet-link {
     display: flex;
@@ -234,20 +260,48 @@
     font-weight: 700;
   }
 
+  /* The red cloth edge of a court file. Only case records carry it. */
+  .file-edge {
+    position: relative;
+    padding-left: 1.375rem;
+  }
+  .file-edge::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 6px;
+    background: var(--color-file);
+  }
+  @media (min-width: 48rem) {
+    .file-edge {
+      padding-left: 2.125rem;
+    }
+  }
+
   .timeline-item {
     position: relative;
     padding: 0 0 1.75rem 2rem;
-    border-left: 2px solid var(--color-rule);
+  }
+  .timeline-item::after {
+    content: '';
+    position: absolute;
+    inset: 0.9rem auto -0.9rem 0;
+    width: 2px;
+    background: var(--color-rule);
+    transform-origin: top;
   }
   .timeline-item:last-child {
-    border-left-color: transparent;
     padding-bottom: 0;
+  }
+  .timeline-item:last-child::after {
+    display: none;
   }
   .timeline-item::before {
     content: '';
     position: absolute;
     top: 0.55rem;
-    left: -0.5rem;
+    left: calc(1px - 0.4375rem);
+    z-index: 1;
     width: 0.875rem;
     height: 0.875rem;
     border: 2px solid var(--color-green);
@@ -262,22 +316,28 @@
   .faq summary::-webkit-details-marker {
     display: none;
   }
+  /* A plus that closes to a minus, drawn with two bars. */
   .faq summary::after {
-    content: '+';
-    color: var(--color-file);
-    font-size: 1.75rem;
-    line-height: 1;
+    content: '';
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    background:
+      linear-gradient(var(--color-file) 0 0) center / 100% 2px no-repeat,
+      linear-gradient(var(--color-file) 0 0) center / 2px 100% no-repeat;
+    transition: background-size 200ms ease;
   }
   .faq[open] summary::after {
-    content: '\2212';
+    background-size:
+      100% 2px,
+      2px 0;
   }
 
   /* The person marker on the courtroom plan walks from seat to seat. */
   .seat-marker,
   .sight-line {
     transition:
-      left 420ms cubic-bezier(0.3, 0.7, 0.2, 1),
-      top 420ms cubic-bezier(0.3, 0.7, 0.2, 1),
+      translate 420ms cubic-bezier(0.3, 0.7, 0.2, 1),
       opacity 240ms ease;
   }
 }
@@ -286,13 +346,23 @@
   .field {
     display: block;
     width: 100%;
-    min-height: 3rem;
-    padding: 0.6rem 0.8rem;
+    min-height: 3.25rem;
+    padding: 0.6rem 0.9rem;
     border: 1.5px solid var(--color-green);
     border-radius: 0;
-    background: #fff;
+    background: var(--color-field);
     color: var(--color-ink);
     font: inherit;
+    line-height: 1.5;
+  }
+  select.field {
+    appearance: none;
+    padding-right: 3rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f3b30' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.8rem center;
+    background-repeat: no-repeat;
+    background-size: 1.4rem;
+    cursor: pointer;
   }
   .field[aria-invalid='true'] {
     border-color: var(--color-file);
@@ -368,17 +438,41 @@
     }
   }
 
-  /* Rows settle into place as they scroll in. Browsers without support just show them. */
+  /*
+   * Rows settle into place as they scroll in. They only move and never fade, so the text is
+   * always there to read, print or capture.
+   */
   @supports (animation-timeline: view()) {
     .reveal {
-      animation: settle linear both;
-      animation-range: entry 0% entry 7rem;
+      animation: settle cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-range: entry 0% entry 9rem;
       animation-timeline: view();
     }
     @keyframes settle {
       from {
-        opacity: 0;
-        transform: translateY(22px);
+        transform: translateY(26px);
+      }
+    }
+
+    /* The timeline is drawn downwards as the reader reaches it. */
+    .timeline-item::after {
+      animation: rule-down linear both;
+      animation-range: entry 0% cover 20%;
+      animation-timeline: view();
+    }
+    .timeline-item::before {
+      animation: mark cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-range: entry 0% cover 12%;
+      animation-timeline: view();
+    }
+    @keyframes rule-down {
+      from {
+        transform: scaleY(0);
+      }
+    }
+    @keyframes mark {
+      from {
+        transform: scale(0.35);
       }
     }
   }
@@ -387,5 +481,11 @@
   .seat-marker,
   .sight-line {
     transition: none;
+  }
+}
+@media print {
+  .app-bar,
+  .tab-bar {
+    display: none;
   }
 }

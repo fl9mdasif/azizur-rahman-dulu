@@ -54,7 +54,7 @@ export default async function CasePage({ params }: Props) {
         parent={{ title: t.nav.cases, path: '/cases' }}
       />
       <div className="wrap grid gap-12 pb-16 md:pb-20 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-20">
-        <div className="border-l-[6px] border-file pl-5 md:pl-8">
+        <div className="file-edge self-start">
           <dl>
             {facts.map(
               ([label, value]) =>

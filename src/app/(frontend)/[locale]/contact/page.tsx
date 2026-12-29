@@ -43,7 +43,7 @@ export default async function ContactPage({ params }: Props) {
               <h2 className="text-lg">{t.phone}</h2>
               <a
                 href={phone.href}
-                className="inline-block min-h-11 font-display text-[clamp(2rem,8vw,2.75rem)] leading-tight hover:underline hover:decoration-1"
+                className="inline-block min-h-11 text-[clamp(1.9rem,8vw,2.5rem)] leading-tight font-semibold hover:underline hover:decoration-1"
               >
                 {phone.text}
               </a>

@@ -7,7 +7,7 @@ export function PressList({ items, locale }: { items: PressItem[]; locale: Local
     <ul>
       {items.map((item) => (
         <li key={item.id} className="reveal border-t border-rule py-4">
-          <a href={item.url} target="_blank" rel="noopener noreferrer" className="link text-lg">
+          <a href={item.url} target="_blank" rel="noopener noreferrer" className="link -my-2 inline-block py-2 text-lg">
             {item.title}
             <span className="sr-only"> {t.newTab}</span>
           </a>

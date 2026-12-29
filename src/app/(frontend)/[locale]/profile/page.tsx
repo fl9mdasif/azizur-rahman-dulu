@@ -36,7 +36,7 @@ export default async function ProfilePage({ params }: Props) {
       <PageHeader locale={locale} title={t.nav.profile} intro={t.profile.intro} path="/profile" />
 
       <div className="wrap grid gap-12 pb-16 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-20">
-        <div className="text-lg">
+        <div className="self-start text-lg lg:sticky lg:top-8">
           {portrait?.url && (
             <Image
               src={portrait.sizes?.medium?.url || portrait.url}
@@ -55,7 +55,7 @@ export default async function ProfilePage({ params }: Props) {
           )}
         </div>
 
-        <div className="grid content-start gap-10 border-l-[6px] border-file pl-5 md:pl-8">
+        <div className="grid content-start gap-10 border-rule lg:border-l lg:pl-10">
           {(profile.career ?? []).length > 0 && (
             <section>
               <h2 className={heading}>{t.profile.career}</h2>

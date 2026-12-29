@@ -41,7 +41,7 @@ export default async function PracticePage({ params }: Props) {
             className="reveal grid gap-4 border-t border-rule py-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-12"
           >
             <h2 className="text-2xl md:text-3xl">
-              <Link href={`/${locale}/practice/${area.slug}`} className="link text-green">
+              <Link href={`/${locale}/practice/${area.slug}`} className="link -my-2 inline-block py-2 text-green">
                 {area.title}
               </Link>
             </h2>

@@ -7,12 +7,12 @@ import type { Case } from '@/payload-types'
 const columns =
   'md:grid md:grid-cols-[3rem_minmax(0,2.2fr)_minmax(0,1.6fr)_minmax(0,1.5fr)_minmax(0,1.7fr)] md:gap-x-6'
 
-type Props = { cases: Case[]; locale: Locale; t: Dictionary }
+type Props = { cases: Case[]; locale: Locale; t: Dictionary; level?: 'h2' | 'h3' }
 
 /** Cases set out like the daily cause list that hangs outside a courtroom. */
-export function CauseList({ cases, locale, t }: Props) {
+export function CauseList({ cases, locale, t, level: Heading = 'h3' }: Props) {
   return (
-    <div className="border-l-[6px] border-file pl-4 md:pl-6">
+    <div className="file-edge">
       <div className="hidden border-b-2 border-green pb-2 text-sm font-semibold text-green md:block">
         <div aria-hidden="true" className={columns}>
           <span>{t.columns.number}</span>
@@ -29,11 +29,11 @@ export function CauseList({ cases, locale, t }: Props) {
               {formatNumber(index + 1, locale)}
             </span>
             <div>
-              <h3 className="text-xl md:text-[1.35rem]">
-                <Link href={`/${locale}/cases/${item.slug}`} className="link hover:text-green">
+              <Heading className="text-xl md:text-[1.35rem]">
+                <Link href={`/${locale}/cases/${item.slug}`} className="link -my-2 inline-block py-2 hover:text-green">
                   {item.title}
                 </Link>
-              </h3>
+              </Heading>
               {item.date && (
                 <p className="mt-1 text-sm">
                   <time dateTime={item.date.slice(0, 10)}>{formatDate(item.date, locale)}</time>

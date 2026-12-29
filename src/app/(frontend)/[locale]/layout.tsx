@@ -126,16 +126,18 @@ export default async function LocaleLayout({ children, params }: Params & { chil
               ))}
             </ul>
           </div>
-          <div className="wrap border-t border-rule py-6 text-sm">
-            <p className="max-w-[46rem]">{t.disclaimer}</p>
-            <p className="mt-1 flex flex-wrap gap-x-6">
-              <Link href={`/${locale}/privacy`} className="link inline-flex min-h-11 items-center">
-                {t.nav.privacy}
-              </Link>
-              <Link href={`/${locale}/disclaimer`} className="link inline-flex min-h-11 items-center">
-                {t.nav.disclaimer}
-              </Link>
-            </p>
+          <div className="wrap text-sm">
+            <div className="border-t border-rule py-6">
+              <p className="max-w-[46rem]">{t.disclaimer}</p>
+              <p className="mt-1 flex flex-wrap gap-x-6">
+                <Link href={`/${locale}/privacy`} className="link inline-flex min-h-11 items-center">
+                  {t.nav.privacy}
+                </Link>
+                <Link href={`/${locale}/disclaimer`} className="link inline-flex min-h-11 items-center">
+                  {t.nav.disclaimer}
+                </Link>
+              </p>
+            </div>
           </div>
         </footer>
 

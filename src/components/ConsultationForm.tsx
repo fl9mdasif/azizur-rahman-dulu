@@ -6,6 +6,8 @@ import { sendConsultation } from '@/app/(frontend)/[locale]/contact/actions'
 import { type FieldError, type FormState, matterValues, readConsultation, timeValues, today } from '@/lib/consultation'
 import { getDictionary, type Locale } from '@/lib/i18n'
 
+import { LockIcon } from './icons'
+
 type Props = { locale: Locale; phone?: { href: string; text: string } }
 
 const start: FormState = { status: 'idle', errors: [] }
@@ -39,11 +41,11 @@ export function ConsultationForm({ locale, phone }: Props) {
 
   if (state.status === 'sent') {
     return (
-      <div ref={result} tabIndex={-1} role="status" className="border-l-[6px] border-green bg-white p-6 md:p-8">
+      <div ref={result} tabIndex={-1} role="status" className="border-2 border-green bg-field p-6 md:p-8">
         <h2 className="text-3xl text-green">{t.successTitle}</h2>
         <p className="mt-3 text-lg">{t.successBody}</p>
         {phone && (
-          <a href={phone.href} className="mt-2 inline-block font-display text-3xl text-green hover:underline">
+          <a href={phone.href} className="mt-2 inline-block text-3xl font-semibold text-green hover:underline">
             {phone.text}
           </a>
         )}
@@ -85,12 +87,17 @@ export function ConsultationForm({ locale, phone }: Props) {
     <form ref={form} action={action} onSubmit={onSubmit} noValidate className="grid gap-6">
       <div>
         <h2 className="text-3xl text-green">{t.title}</h2>
-        <p className="mt-3 border-l-4 border-file pl-4">{t.warning}</p>
+        <p className="mt-3 flex items-start gap-3">
+          <span className="mt-0.5 text-file">
+            <LockIcon />
+          </span>
+          {t.warning}
+        </p>
       </div>
 
       <div ref={result} tabIndex={-1} role="alert" className="outline-none empty:hidden">
         {banner && (
-          <p className="border-2 border-file bg-white p-4 font-semibold">
+          <p className="border-2 border-file bg-field p-4 font-semibold">
             {banner}{' '}
             {phone && state.status !== 'invalid' && errors.length === 0 && (
               <a href={phone.href} className="link whitespace-nowrap">

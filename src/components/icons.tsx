@@ -50,6 +50,11 @@ export const MailIcon = () => (
     <path d="M4 6h16v12H4zM4 7l8 6 8-6" />
   </Icon>
 )
+export const LockIcon = () => (
+  <Icon>
+    <path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3M12 14.500v2" />
+  </Icon>
+)
 export const PinIcon = () => (
   <Icon>
     <path d="M12 21s7-6.200 7-11.200A7 7 0 0 0 5 9.800C5 14.800 12 21 12 21zM12 12.300a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z" />

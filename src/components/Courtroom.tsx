@@ -14,10 +14,11 @@ type Props = {
 }
 
 // Geometry of the plan, in units of a 640 by 480 drawing.
+// The boxes are 102 high so that they stay 44px tall on the smallest phones.
 const plan: Record<Seat, { box: Box; seat: readonly [number, number]; sight: string }> = {
-  bench: { box: [190, 52, 260, 84], seat: [320, 30], sight: 'M320 136 L500 184' },
-  prosecution: { box: [56, 250, 208, 84], seat: [160, 358], sight: 'M160 250 L500 194' },
-  defence: { box: [376, 250, 208, 84], seat: [480, 358], sight: 'M480 250 L526 208' },
+  bench: { box: [190, 50, 260, 102], seat: [320, 28], sight: 'M320 152 L500 184' },
+  prosecution: { box: [56, 236, 208, 102], seat: [160, 360], sight: 'M160 236 L500 194' },
+  defence: { box: [376, 236, 208, 102], seat: [480, 360], sight: 'M480 236 L526 208' },
 }
 
 const place = ([x, y, w, h]: Box) => ({
@@ -68,7 +69,7 @@ export function Courtroom({ labels, content }: Props) {
           {/* Walls, with the public door open at the back */}
           <path className="draw" d="M270 474 H6 V6 H634 V474 H370" stroke="var(--color-green)" strokeWidth="4" />
           {/* The raised platform under the bench */}
-          <path className="draw" d="M150 8 V160 H490 V8 M162 8 V148 H478 V8" stroke="var(--color-rule)" strokeWidth="2" />
+          <path className="draw" d="M150 8 V176 H490 V8 M162 8 V164 H478 V8" stroke="var(--color-rule)" strokeWidth="2" />
           {/* Rail between the court and the public */}
           <path d="M6 392 H264 M376 392 H634" stroke="var(--color-rule)" strokeWidth="2" />
           {seats.map((seat) => (
@@ -95,11 +96,15 @@ export function Courtroom({ labels, content }: Props) {
             />
           ))}
         </svg>
-        <span
-          aria-hidden="true"
-          className="seat-marker absolute aspect-square w-[4.4%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-file"
-          style={{ left: `${(x / 640) * 100}%`, top: `${(y / 480) * 100}%` }}
-        />
+        {/* The moving layer is as large as the plan, so its percentages match; the outer one clips it. */}
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <span
+            className="seat-marker absolute inset-0"
+            style={{ translate: `${(x / 640) * 100}% ${(y / 480) * 100}%` }}
+          >
+            <span className="absolute top-0 left-0 aspect-square w-[4.4%] -translate-1/2 rounded-full bg-file" />
+          </span>
+        </span>
 
         <span
           aria-hidden="true"

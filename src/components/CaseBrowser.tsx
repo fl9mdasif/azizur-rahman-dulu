@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 
-import { getDictionary, type Locale } from '@/lib/i18n'
+import { formatNumber, getDictionary, type Locale } from '@/lib/i18n'
 import type { Case } from '@/payload-types'
 
 import { CauseList } from './CauseList'
@@ -39,9 +39,10 @@ export function CaseBrowser({ cases, locale }: { cases: Case[]; locale: Locale }
           <FilterGroup label={t.filters.kind} options={[all, ...kindOptions]} value={kind} onChange={setKind} />
         )}
       </div>
-      <div aria-live="polite">
-        {shown.length > 0 ? <CauseList cases={shown} locale={locale} t={t} /> : <p>{t.filters.none}</p>}
-      </div>
+      <p role="status" className="sr-only">
+        {t.filters.shown} {formatNumber(shown.length, locale)}
+      </p>
+      {shown.length > 0 ? <CauseList cases={shown} locale={locale} t={t} level="h2" /> : <p>{t.filters.none}</p>}
     </>
   )
 }
